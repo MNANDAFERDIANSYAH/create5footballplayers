@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UCL Draft Quiz Battle - 2-3 Players</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Oswald -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome untuk Ikon Sepak Bola -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Oswald', 'sans-serif'],
+          },
+          colors: {
+            ucl: {
+              dark: '#060b19',
+              card: '#0f172a',
+              accent: '#3b82f6',
+              gold: '#fbbf24',
+              pitch: '#064e3b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Variabel Tema Mode Siang & Mode Malam */
+    :root {
+      --bg-base: #f1f5f9;
+      --bg-grad-1: rgba(37, 99, 235, 0.12);
+      --bg-grad-2: rgba(16, 185, 129, 0.10);
+      --bg-overlay-start: rgba(241, 245, 249, 0.94);
+      --bg-overlay-end: rgba(226, 232, 240, 0.98);
+      --text-primary: #0f172a;
+      --glass-bg: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(148, 163, 184, 0.35);
+      --glass-shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.08);
+    }
+
+    html.dark {
+      --bg-base: #050914;
+      --bg-grad-1: rgba(37, 99, 235, 0.16);
+      --bg-grad-2: rgba(16, 185, 129, 0.12);
+      --bg-overlay-start: rgba(5, 9, 20, 0.92);
+      --bg-overlay-end: rgba(5, 9, 20, 0.98);
+      --text-primary: #f8fafc;
+      --glass-bg: rgba(15, 23, 42, 0.78);
+      --glass-border: rgba(148, 163, 184, 0.15);
+      --glass-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    body {
+      background-color: var(--bg-base);
+      background-image: 
+        radial-gradient(circle at 15% 15%, var(--bg-grad-1) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, var(--bg-grad-2) 0%, transparent 45%),
+        linear-gradient(to bottom, var(--bg-overlay-start), var(--bg-overlay-end));
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .pitch-bg {
+      background: linear-gradient(180deg, #065f46 0%, #047857 50%, #065f46 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pitch-bg::before {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 0.75rem;
+      pointer-events: none;
+    }
+
+    .pitch-bg::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 10px;
+      right: 10px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .fut-card {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 60%, #1e1b4b 100%);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 0 12px rgba(251, 191, 36, 0.15);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .fut-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.75), 0 0 18px rgba(251, 191, 36, 0.3);
+    }
+
+    .fut-card-fallback {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    /* Animasi transisi halus */
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.97) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-in {
+      animation: fadeInScale 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-500 selection:text-white pb-12">
+
+  <!-- Navbar / Header -->
+  <header class="border-b border-slate-200 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/75 backdrop-blur-md sticky top-0 z-40 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shadow-lg shadow-blue-500/20">
+          <i class="fa-solid fa-trophy text-amber-400 text-base sm:text-lg"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="font-display text-lg sm:text-2xl tracking-wider uppercase font-bold bg-gradient-to-r from-slate-900 via-blue-800 to-amber-600 dark:from-white dark:via-blue-100 dark:to-amber-300 bg-clip-text text-transparent truncate">
+            UCL Draft Quiz Battle
+          </h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden md:block">5 Posisi • Sistem Adu Nomor Tertinggi • Host Mode</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Tombol Audio (Backsound & SFX) -->
+        <button id="audioToggleBtn" onclick="toggleAudio()" title="Nyalakan / Matikan Suara & Backsound"
+          class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <i id="audioIcon" class="fa-solid fa-volume-high text-blue-600 dark:text-blue-400"></i>
+          <span id="audioLabel" class="hidden sm:inline">Suara On</span>
+        </button>
+
+        <!-- Tombol Mode Siang & Mode Malam -->
+        <button id="themeToggleBtn" onclick="toggleTheme()" title="Ganti Mode Siang / Mode Malam"
+          class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <i id="themeIcon" class="fa-solid fa-sun text-amber-500"></i>
+          <span id="themeLabel" class="hidden md:inline">Mode Siang</span>
+        </button>
+
+        <!-- Tombol Toggle Info Host -->
+        <button id="toggleHostBtn" onclick="toggleHostPanel()" class="hidden px-2.5 sm:px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-eye"></i>
+          <span id="hostBtnText" class="hidden lg:inline">Sembunyikan Info Host</span>
+        </button>
+
+        <!-- Tombol Exit Saat Bermain -->
+        <button id="exitGameBtn" onclick="confirmExit()" class="hidden px-2.5 sm:px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-rose-600/20 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Exit</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notifikasi Toast / Modal Konfirmasi Custom (Pengganti alert/confirm) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-white dark:bg-slate-900 border border-blue-500/50 text-slate-900 dark:text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in">
+    <i id="toastIcon" class="fa-solid fa-circle-info text-blue-500 dark:text-blue-400 text-lg"></i>
+    <p id="toastMessage" class="text-sm font-medium"></p>
+  </div>
+
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-in">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+        <i class="fa-solid fa-door-open text-rose-500"></i> Keluar dari Permainan?
+      </h3>
+      <p class="text-slate-600 dark:text-slate-300 text-sm mb-6">Semua progres draft pemain saat ini akan direset dan Anda akan kembali ke layar pengaturan pemain awal.</p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium transition">Lanjut Main</button>
+        <button onclick="exitToHome()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i> Ya, Exit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+
+    <!-- ========================================== -->
+    <!-- SCREEN 1: SETUP PEMAIN                     -->
+    <!-- ========================================== -->
+    <section id="setupScreen" class="max-w-2xl mx-auto animate-in">
+      <div class="glass-panel rounded-3xl p-6 sm:p-10 shadow-2xl">
+        <div class="text-center mb-8">
+          <span class="inline-block px-3 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-xs font-semibold uppercase tracking-wider mb-3">
+            Champions League Edition
+          </span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white uppercase tracking-wide">
+            Pengaturan Draft Pemain
+          </h2>
+          <p class="text-slate-600 dark:text-slate-400 text-sm mt-2">
+            Pilih jumlah peserta, atur nama manajer, dan rebut 5 pemain bintang di setiap posisi!
+          </p>
+        </div>
+
+        <!-- Pilihan Jumlah Pemain -->
+        <div class="mb-7">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+            Jumlah Pemain
+          </label>
+          <div class="grid grid-cols-2 gap-4">
+            <button type="button" id="btnCount2" onclick="setPlayerCount(2)" class="py-4 px-4 rounded-2xl border-2 border-blue-500 bg-blue-600/15 dark:bg-blue-600/20 text-slate-900 dark:text-white font-bold flex flex-col items-center justify-center gap-1 transition shadow-lg shadow-blue-500/10">
+              <div class="flex items-center gap-2 text-lg">
+                <i class="fa-solid fa-user-group text-blue-600 dark:text-blue-400"></i>
+                <span>2 Pemain</span>
+              </div>
+              <span class="text-xs font-normal text-blue-700 dark:text-blue-200">Head-to-Head Duel</span>
+            </button>
+
+            <button type="button" id="btnCount3" onclick="setPlayerCount(3)" class="py-4 px-4 rounded-2xl border-2 border-slate-300 dark:border-slate-700/80 bg-slate-100/80 dark:bg-slate-800/50 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold flex flex-col items-center justify-center gap-1 transition">
+              <div class="flex items-center gap-2 text-lg">
+                <i class="fa-solid fa-users text-slate-500 dark:text-slate-400"></i>
+                <span>3 Pemain</span>
+              </div>
+              <span class="text-xs font-normal text-slate-500 dark:text-slate-400">Triple Threat Draft</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Input Nama Pemain -->
+        <div class="space-y-4 mb-8" id="playerNameInputs">
+          <div>
+            <label class="block text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-1.5">Nama Pemain 1</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                <i class="fa-solid fa-shield-halved text-blue-500 dark:text-blue-400"></i>
+              </span>
+              <input type="text" id="pName0" value="Player 1" placeholder="Masukkan nama Pemain 1..." maxlength="20"
+                class="w-full pl-10 pr-4 py-3 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 text-slate-900 dark:text-white font-medium outline-none transition" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1.5">Nama Pemain 2</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                <i class="fa-solid fa-shield-halved text-emerald-500 dark:text-emerald-400"></i>
+              </span>
+              <input type="text" id="pName1" value="Player 2" placeholder="Masukkan nama Pemain 2..." maxlength="20"
+                class="w-full pl-10 pr-4 py-3 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 text-slate-900 dark:text-white font-medium outline-none transition" />
+            </div>
+          </div>
+
+          <div id="p3Container" class="hidden">
+            <label class="block text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-1.5">Nama Pemain 3</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                <i class="fa-solid fa-shield-halved text-amber-500 dark:text-amber-400"></i>
+              </span>
+              <input type="text" id="pName2" value="Player 3" placeholder="Masukkan nama Pemain 3..." maxlength="20"
+                class="w-full pl-10 pr-4 py-3 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 text-slate-900 dark:text-white font-medium outline-none transition" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Aturan Singkat -->
+        <div class="bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 mb-8 text-xs text-slate-700 dark:text-slate-300 space-y-2">
+          <div class="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5 uppercase tracking-wider">
+            <i class="fa-solid fa-circle-info"></i> Aturan Main Singkat:
+          </div>
+          <ul class="list-disc list-inside space-y-1 text-slate-600 dark:text-slate-400">
+            <li>Total <strong class="text-slate-900 dark:text-slate-200">5 Babak</strong> posisi: <span class="text-blue-600 dark:text-blue-300 font-semibold">GK → CB → CM 1 → CM 2 → ST</span>.</li>
+            <li>Pemain bisa mengetik <strong class="text-slate-900 dark:text-slate-200">Nama Pemain</strong> atau <strong class="text-slate-900 dark:text-slate-200">Nomor Urut (1-10)</strong> dari daftar jawaban.</li>
+            <li>Jika 2/3 pemain menjawab pada <strong class="text-slate-900 dark:text-slate-200">rentang hadiah yang sama</strong> (misal No. 2 & No. 3), pemenangnya adalah yang menjawab <strong class="text-amber-600 dark:text-amber-300">Nomor Urut Lebih Besar</strong> (No. 3 menang!).</li>
+            <li>Jika menjawab nomor yang <strong class="text-slate-900 dark:text-slate-200">persis sama</strong>, pemain dengan urutan giliran lebih awal (Player 1 &gt; Player 2 &gt; Player 3) yang berhak atas hadiah utama.</li>
+            <li>Pemain yang salah atau kalah bersaing nomor otomatis mendapat <strong class="text-rose-600 dark:text-rose-300">Pemain Fallback</strong>.</li>
+          </ul>
+        </div>
+
+        <button onclick="startGame()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 text-white font-display text-xl uppercase tracking-wider font-bold shadow-xl shadow-blue-600/25 transition transform active:scale-[0.99] flex items-center justify-center gap-3">
+          <span>Mulai Permainan</span>
+          <i class="fa-solid fa-futbol animate-bounce"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 2: ARENA PERTANYAAN & DRAFT         -->
+    <!-- ========================================== -->
+    <section id="gameScreen" class="hidden animate-in">
+      <!-- Progress Bar 5 Babak -->
+      <div class="glass-panel rounded-2xl p-4 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span id="roundBadge" class="px-3 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold uppercase tracking-wider">
+            Babak 1 / 5
+          </span>
+          <span id="positionTitle" class="text-sm font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+            Posisi: Goalkeeper (GK)
+          </span>
+        </div>
+        <div class="grid grid-cols-5 gap-2" id="stepIndicators">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- KOLOM KIRI (7 cols): Pertanyaan & Input Jawaban Pemain -->
+        <div class="lg:col-span-7 space-y-6">
+          
+          <!-- Kartu Pertanyaan -->
+          <div class="glass-panel rounded-3xl p-6 sm:p-8 border-t-4 border-t-blue-500 shadow-xl">
+            <div class="flex items-center gap-2 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-widest mb-2">
+              <i class="fa-solid fa-clipboard-question"></i> Pertanyaan Draft
+            </div>
+            <h2 id="questionText" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white leading-snug">
+              Siapa kiper dengan save terbanyak di UCL?
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">
+              <i class="fa-solid fa-keyboard mr-1 text-slate-700 dark:text-slate-300"></i> Ketik <strong>nama pemain</strong> (misal: <em>Buffon</em>) atau <strong>nomor urut (1-10)</strong> di kolom masing-masing pemain.
+            </p>
+          </div>
+
+          <!-- Form Input Jawaban Semua Pemain Aktif -->
+          <div id="answerInputCard" class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl">
+            <div class="flex items-center justify-between mb-5">
+              <h3 class="font-display text-xl uppercase tracking-wide text-slate-900 dark:text-white font-bold">
+                Input Jawaban Pemain
+              </h3>
+              <button type="button" onclick="toggleMaskInputs()" id="maskBtn" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-eye-slash"></i> <span>Sembunyikan Ketikan</span>
+              </button>
+            </div>
+
+            <div id="playerInputsContainer" class="space-y-4">
+              <!-- Input per pemain di-render dinamis -->
+            </div>
+
+            <div class="mt-7">
+              <button onclick="evaluateRound()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-display text-lg sm:text-xl uppercase tracking-wider font-bold shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-gavel"></i>
+                <span>Kunci Jawaban & Tentukan Pemain!</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hasil Babak Ini (Muncul setelah jawaban dikunci) -->
+          <div id="roundResultCard" class="hidden glass-panel rounded-3xl p-6 sm:p-8 border-t-4 border-t-amber-400 shadow-2xl animate-in">
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Hasil Draft Babak Ini</span>
+                <h3 class="font-display text-2xl font-bold text-slate-900 dark:text-white uppercase">Pemain Yang Didapatkan</h3>
+              </div>
+              <div class="w-10 h-10 rounded-full bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                <i class="fa-solid fa-user-check"></i>
+              </div>
+            </div>
+
+            <div id="roundResultsList" class="space-y-3 mb-7">
+              <!-- Hasil per pemain di-render di sini -->
+            </div>
+
+            <button id="nextRoundBtn" onclick="nextRound()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-display text-lg sm:text-xl uppercase tracking-wider font-bold shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2">
+              <span id="nextRoundBtnText">Lanjut ke Babak Berikutnya</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+
+          <!-- Mini Preview Skuad Sementara -->
+          <div class="glass-panel rounded-3xl p-5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-users-rectangle text-blue-600 dark:text-blue-400"></i> Skuad Sementara Tiap Pemain
+            </h4>
+            <div id="liveSquadPreview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <!-- Live squad mini cards -->
+            </div>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN (5 cols): PANEL HOST / INFO HADIAH -->
+        <div id="hostPanel" class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6 border border-amber-500/40 dark:border-amber-500/30 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3.5 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <i class="fa-solid fa-crown"></i>
+              </span>
+              <div>
+                <h3 class="font-display text-lg font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wide">
+                  Panel Host & Daftar Hadiah
+                </h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Panduan 10 Jawaban & Hadiah Pemain</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold uppercase border border-amber-500/30">
+              Host View
+            </span>
+          </div>
+
+          <!-- Ringkasan Rentang Hadiah -->
+          <div class="mb-4 bg-slate-100/90 dark:bg-slate-900/90 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              Aturan Rentang Nomor & Hadiah:
+            </div>
+            <div id="hostRewardLegend" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+              <!-- Diisi via JS -->
+            </div>
+            <div id="hostFallbackInfo" class="mt-2.5 pt-2 border-t border-slate-200 dark:border-slate-800 text-xs flex items-center justify-between text-rose-600 dark:text-rose-300">
+              <span><i class="fa-solid fa-triangle-exclamation mr-1"></i> Salah / Kalah Adu Nomor:</span>
+              <strong id="hostFallbackName" class="font-bold">Emi Martínez / Loris Karius</strong>
+            </div>
+          </div>
+
+          <!-- Tabel 1-10 Lengkap -->
+          <div class="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-900 text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <th class="py-2.5 px-3 w-10 text-center">No</th>
+                  <th class="py-2.5 px-3">Jawaban (Kuis)</th>
+                  <th class="py-2.5 px-3 text-amber-700 dark:text-amber-300">Hadiah Pemain</th>
+                </tr>
+              </thead>
+              <tbody id="hostTableBody" class="divide-y divide-slate-200 dark:divide-slate-800/70 text-xs sm:text-sm bg-white/60 dark:bg-slate-950/40">
+                <!-- Diisi via JS -->
+              </tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-3 italic">
+            *Jika ada pemain yang menjawab pada rentang hadiah yang sama, pemilik <strong>nomor urut terbesar</strong> yang mendapatkan hadiah tersebut.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 3: HASIL AKHIR (SQUAD LINEUP FINAL) -->
+    <!-- ========================================== -->
+    <section id="finalScreen" class="hidden animate-in">
+      <div class="text-center max-w-3xl mx-auto mb-8">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-widest mb-3">
+          <i class="fa-solid fa-trophy mr-1.5"></i> Draft Selesai!
+        </span>
+        <h2 class="font-display text-3xl sm:text-5xl font-bold text-slate-900 dark:text-white uppercase tracking-wide">
+          Hasil Akhir Skuad UCL
+        </h2>
+        <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base mt-2">
+          Berikut adalah 5 pemain yang berhasil dikumpulkan oleh masing-masing peserta dari babak Kiper hingga Penyerang.
+        </p>
+      </div>
+
+      <!-- Grid Perbandingan Skuad Final -->
+      <div id="finalSquadsGrid" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mb-10">
+        <!-- Kartu skuad lengkap tiap pemain di-render di sini -->
+      </div>
+
+      <!-- Tombol Main Lagi & Exit -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button onclick="exitToHome()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 text-white font-display text-xl uppercase tracking-wider font-bold shadow-xl shadow-blue-600/30 transition flex items-center justify-center gap-3">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span>Main Lagi (Menu Awal)</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // WEB AUDIO API ENGINE (SFX KLIK & BACKSOUND STADION / GAME SHOW)
+    // =========================================================================
+    const SoundEngine = {
+      ctx: null,
+      enabled: true,
+      bgmPlaying: false,
+      bgmInterval: null,
+      bgmStep: 0,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      // Efek suara klik tombol modern (clean pop/tick)
+      playClick(pitch = 620) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, now + 0.045);
+
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.08);
+      },
+
+      // Efek suara kunci jawaban / fanfare singkat
+      playReveal() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 - E5 - G5 - C6
+        notes.forEach((freq, i) => {
+          const now = this.ctx.currentTime + i * 0.075;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.3);
+        });
+      },
+
+      // Efek suara keluar / reset
+      playExit() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const notes = [440, 349.23]; // A4 -> F4
+        notes.forEach((freq, i) => {
+          const now = this.ctx.currentTime + i * 0.09;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.2);
+        });
+      },
+
+      // Backsound loop halus bernuansa UCL / Quiz Tension
+      startBgm() {
+        if (!this.enabled || this.bgmPlaying) return;
+        this.init();
+        if (!this.ctx) return;
+
+        this.bgmPlaying = true;
+        this.bgmStep = 0;
+
+        // Pola arpeggio & bassline lembut (Am - F - C - G)
+        const bassNotes = [110.00, 110.00, 87.31, 87.31, 130.81, 130.81, 98.00, 98.00];
+        const padNotes  = [220.00, 261.63, 174.61, 220.00, 261.63, 329.63, 196.00, 246.94];
+
+        const playStep = () => {
+          if (!this.enabled || !this.bgmPlaying || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const idx = this.bgmStep % bassNotes.length;
+
+          // Bass pulse lembut
+          const bassOsc = this.ctx.createOscillator();
+          const bassGain = this.ctx.createGain();
+          bassOsc.type = 'sine';
+          bassOsc.frequency.setValueAtTime(bassNotes[idx], now);
+          bassGain.gain.setValueAtTime(0.035, now);
+          bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          bassOsc.connect(bassGain);
+          bassGain.connect(this.ctx.destination);
+          bassOsc.start(now);
+          bassOsc.stop(now + 0.44);
+
+          // Nada melodi atmosferik halus
+          const padOsc = this.ctx.createOscillator();
+          const padGain = this.ctx.createGain();
+          padOsc.type = 'triangle';
+          padOsc.frequency.setValueAtTime(padNotes[idx], now);
+          padGain.gain.setValueAtTime(0.022, now);
+          padGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          padOsc.connect(padGain);
+          padGain.connect(this.ctx.destination);
+          padOsc.start(now);
+          padOsc.stop(now + 0.40);
+
+          this.bgmStep++;
+        };
+
+        playStep();
+        this.bgmInterval = setInterval(playStep, 480);
+      },
+
+      stopBgm() {
+        this.bgmPlaying = false;
+        if (this.bgmInterval) {
+          clearInterval(this.bgmInterval);
+          this.bgmInterval = null;
+        }
+      }
+    };
+
+    // Pasang SFX klik otomatis pada seluruh tombol interaktif
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (btn && btn.id !== 'audioToggleBtn') {
+        SoundEngine.playClick();
+      }
+    });
+
+    function toggleAudio() {
+      SoundEngine.enabled = !SoundEngine.enabled;
+      const icon = document.getElementById('audioIcon');
+      const label = document.getElementById('audioLabel');
+
+      if (SoundEngine.enabled) {
+        icon.className = 'fa-solid fa-volume-high text-blue-600 dark:text-blue-400';
+        label.textContent = 'Suara On';
+        SoundEngine.playClick(740);
+        // Nyalakan kembali backsound jika sedang di layar permainan
+        if (!document.getElementById('gameScreen').classList.contains('hidden')) {
+          SoundEngine.startBgm();
+        }
+        showToast('Efek suara & backsound diaktifkan');
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+        label.textContent = 'Suara Off';
+        SoundEngine.stopBgm();
+        showToast('Suara dimatikan');
+      }
+    }
+
+    // =========================================================================
+    // TOGGLE MODE SIANG (LIGHT) & MODE MALAM (DARK)
+    // =========================================================================
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle('dark');
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+
+      if (isDark) {
+        icon.className = 'fa-solid fa-sun text-amber-400';
+        label.textContent = 'Mode Siang';
+        showToast('Beralih ke Mode Malam');
+      } else {
+        icon.className = 'fa-solid fa-moon text-indigo-600';
+        label.textContent = 'Mode Malam';
+        showToast('Beralih ke Mode Siang');
+      }
+    }
+
+    // =========================================================================
+    // DATA PERTANYAAN, OPSI 1-10, DAN ATURAN HADIAH
+    // =========================================================================
+    const ROUNDS_DATA = [
+      {
+        id: 1,
+        posCode: "GK",
+        posName: "Kiper (Goalkeeper)",
+        question: "Siapa kiper dengan save terbanyak di UCL?",
+        options: [
+          { num: 1, answer: "Manuel Neuer", aliases: ["neuer", "manuel", "manuer neuer"], reward: "André Onana", range: "No. 1" },
+          { num: 2, answer: "Iker Casillas", aliases: ["casillas", "iker", "iker cassilas", "cassilas"], reward: "Guglielmo Vicario", range: "No. 2-4" },
+          { num: 3, answer: "Gianluigi Buffon", aliases: ["buffon", "gianluigi buffon"], reward: "Guglielmo Vicario", range: "No. 2-4" },
+          { num: 4, answer: "Edwin van der Sar", aliases: ["van der sar", "vandersar", "edwin"], reward: "Guglielmo Vicario", range: "No. 2-4" },
+          { num: 5, answer: "Petr Cech", aliases: ["cech", "peter cech", "petr"], reward: "Gianluigi Donnarumma", range: "No. 5-7" },
+          { num: 6, answer: "Victor Valdes", aliases: ["valdes", "victor valdes"], reward: "Gianluigi Donnarumma", range: "No. 5-7" },
+          { num: 7, answer: "Jan Oblak", aliases: ["oblak", "jan oblak"], reward: "Gianluigi Donnarumma", range: "No. 5-7" },
+          { num: 8, answer: "Dida", aliases: ["dida", "nelson dida"], reward: "Thibaut Courtois", range: "No. 8-9" },
+          { num: 9, answer: "Thibaut Courtois", aliases: ["courtois", "thibaut", "thibaut courtois"], reward: "Thibaut Courtois", range: "No. 8-9" },
+          { num: 10, answer: "Oliver Kahn", aliases: ["kahn", "oliver kahn"], reward: "David Raya", range: "No. 10" }
+        ],
+        rangesSummary: [
+          { label: "No. 1", reward: "André Onana" },
+          { label: "No. 2 - 4", reward: "Guglielmo Vicario" },
+          { label: "No. 5 - 7", reward: "Gianluigi Donnarumma" },
+          { label: "No. 8 - 9", reward: "Thibaut Courtois" },
+          { label: "No. 10", reward: "David Raya" }
+        ],
+        fallbackLabel: "Emi Martínez atau Loris Karius",
+        getFallback: () => {
+          const pool = ["Emi Martínez", "Loris Karius"];
+          return pool[Math.floor(Math.random() * pool.length)];
+        }
+      },
+      {
+        id: 2,
+        posCode: "CB",
+        posName: "Defender (Bek Tengah)",
+        question: "Siapa bek tengah dengan market value tertinggi saat ini versi Transfermarkt?",
+        options: [
+          { num: 1, answer: "Pau Cubarsi", aliases: ["cubarsi", "pau cubarsi"], reward: "Leny Yoro", range: "No. 1" },
+          { num: 2, answer: "William Saliba", aliases: ["saliba", "william saliba"], reward: "Lisandro Martínez", range: "No. 2-4" },
+          { num: 3, answer: "Willian Pacho", aliases: ["pacho", "willian pacho", "william pacho"], reward: "Lisandro Martínez", range: "No. 2-4" },
+          { num: 4, answer: "Marc Guehi", aliases: ["guehi", "marc guehi"], reward: "Lisandro Martínez", range: "No. 2-4" },
+          { num: 5, answer: "Dayot Upamecano", aliases: ["upamecano", "dayot upamecano"], reward: "Dayot Upamecano", range: "No. 5-7" },
+          { num: 6, answer: "Gabriel Magalhaes", aliases: ["gabriel", "magalhaes", "gabriel magalhaes"], reward: "Dayot Upamecano", range: "No. 5-7" },
+          { num: 7, answer: "Luka Vuskovic", aliases: ["vuskovic", "luka vuskovic", "luka vuscovic"], reward: "Dayot Upamecano", range: "No. 5-7" },
+          { num: 8, answer: "Jeremy Jacquet", aliases: ["jacquet", "jeremy jacquet"], reward: "Pau Cubarsí", range: "No. 8-9" },
+          { num: 9, answer: "Alessandro Bastoni", aliases: ["bastoni", "alessandro bastoni"], reward: "Pau Cubarsí", range: "No. 8-9" },
+          { num: 10, answer: "Dean Huijsen", aliases: ["huijsen", "dean huijsen"], reward: "William Saliba", range: "No. 10" }
+        ],
+        rangesSummary: [
+          { label: "No. 1", reward: "Leny Yoro" },
+          { label: "No. 2 - 4", reward: "Lisandro Martínez" },
+          { label: "No. 5 - 7", reward: "Dayot Upamecano" },
+          { label: "No. 8 - 9", reward: "Pau Cubarsí" },
+          { label: "No. 10", reward: "William Saliba" }
+        ],
+        fallbackLabel: "Nacho Fernández",
+        getFallback: () => "Nacho Fernández"
+      },
+      {
+        id: 3,
+        posCode: "CM 1",
+        posName: "Midfielder 1 (CM / CDM)",
+        question: "Siapa midfielder dengan menit bermain paling banyak di UCL 25/26?",
+        options: [
+          { num: 1, answer: "Vitinha", aliases: ["vitinha"], reward: "Jobe Bellingham", range: "No. 1" },
+          { num: 2, answer: "Warren Zaire-Emery", aliases: ["zaire emery", "warren zaire emery", "zaire-emery", "warren"], reward: "Kobbie Mainoo", range: "No. 2-4" },
+          { num: 3, answer: "Aleksandar Pavlovic", aliases: ["pavlovic", "aleksandar pavlovic"], reward: "Kobbie Mainoo", range: "No. 2-4" },
+          { num: 4, answer: "Federico Valverde", aliases: ["valverde", "fede valverde", "federico valverde"], reward: "Kobbie Mainoo", range: "No. 2-4" },
+          { num: 5, answer: "Joshua Kimmich", aliases: ["kimmich", "joshua kimmich"], reward: "Pedri", range: "No. 5-7" },
+          { num: 6, answer: "Joao Neves", aliases: ["joao neves", "neves", "joao never"], reward: "Pedri", range: "No. 5-7" },
+          { num: 7, answer: "Aurelien Tchouameni", aliases: ["tchouameni", "aurelien tchouameni"], reward: "Pedri", range: "No. 5-7" },
+          { num: 8, answer: "Patrick Berg", aliases: ["patrick berg", "berg"], reward: "Vitinha", range: "No. 8-9" },
+          { num: 9, answer: "Declan Rice", aliases: ["declan rice", "rice"], reward: "Vitinha", range: "No. 8-9" },
+          { num: 10, answer: "Dominik Szoboszlai", aliases: ["szoboszlai", "dominik szoboszlai", "szobloszlai"], reward: "Declan Rice", range: "No. 10" }
+        ],
+        rangesSummary: [
+          { label: "No. 1", reward: "Jobe Bellingham" },
+          { label: "No. 2 - 4", reward: "Kobbie Mainoo" },
+          { label: "No. 5 - 7", reward: "Pedri" },
+          { label: "No. 8 - 9", reward: "Vitinha" },
+          { label: "No. 10", reward: "Declan Rice" }
+        ],
+        fallbackLabel: "Bruno Guimarães",
+        getFallback: () => "Bruno Guimarães"
+      },
+      {
+        id: 4,
+        posCode: "CM 2",
+        posName: "Midfielder 2 (CAM / CM)",
+        question: "Midfielder dengan assist terbanyak di UCL all time?",
+        options: [
+          { num: 1, answer: "Ryan Giggs", aliases: ["giggs", "ryan giggs"], reward: "Xavi Simons", range: "No. 1" },
+          { num: 2, answer: "David Beckham", aliases: ["beckham", "david beckham"], reward: "Florian Wirtz", range: "No. 2-4" },
+          { num: 3, answer: "Luis Figo", aliases: ["figo", "luis figo"], reward: "Florian Wirtz", range: "No. 2-4" },
+          { num: 4, answer: "Xavi Hernandez", aliases: ["xavi", "xavi hernandez", "xavi hernanderz"], reward: "Florian Wirtz", range: "No. 2-4" },
+          { num: 5, answer: "Kevin De Bruyne", aliases: ["de bruyne", "kdb", "kevin de bruyne"], reward: "Fermín López", range: "No. 5-7" },
+          { num: 6, answer: "Zinedine Zidane", aliases: ["zidane", "zinedine zidane", "zenedine zidane"], reward: "Fermín López", range: "No. 5-7" },
+          { num: 7, answer: "Andres Iniesta", aliases: ["iniesta", "andres iniesta"], reward: "Fermín López", range: "No. 5-7" },
+          { num: 8, answer: "Thomas Muller", aliases: ["muller", "thomas muller"], reward: "Nico Paz", range: "No. 8-9" },
+          { num: 9, answer: "Joshua Kimmich", aliases: ["kimmich", "joshua kimmich"], reward: "Nico Paz", range: "No. 8-9" },
+          { num: 10, answer: "Mesut Ozil", aliases: ["ozil", "mesut ozil"], reward: "Jude Bellingham", range: "No. 10" }
+        ],
+        rangesSummary: [
+          { label: "No. 1", reward: "Xavi Simons" },
+          { label: "No. 2 - 4", reward: "Florian Wirtz" },
+          { label: "No. 5 - 7", reward: "Fermín López" },
+          { label: "No. 8 - 9", reward: "Nico Paz" },
+          { label: "No. 10", reward: "Jude Bellingham" }
+        ],
+        fallbackLabel: "Arda Güler",
+        getFallback: () => "Arda Güler"
+      },
+      {
+        id: 5,
+        posCode: "ST",
+        posName: "Penyerang (Striker / Forward)",
+        question: "10 penyerang dengan followers IG terbanyak di dunia saat ini yang mengikuti UCL 25/26?",
+        options: [
+          { num: 1, answer: "Kylian Mbappe", aliases: ["mbappe", "kylian mbappe"], reward: "Viktor Gyökeres", range: "No. 1" },
+          { num: 2, answer: "Erling Haaland", aliases: ["haaland", "erling haaland"], reward: "Benjamin Šeško", range: "No. 2-4" },
+          { num: 3, answer: "Vinicius Junior", aliases: ["vinicius", "vini", "vinicius jr", "vinicius junior"], reward: "Benjamin Šeško", range: "No. 2-4" },
+          { num: 4, answer: "Lamine Yamal", aliases: ["yamal", "lamine yamal"], reward: "Benjamin Šeško", range: "No. 2-4" },
+          { num: 5, answer: "Julian Alvarez", aliases: ["julian alvarez", "alvarez"], reward: "Raphinha", range: "No. 5-7" },
+          { num: 6, answer: "Raphinha", aliases: ["raphinha", "rapinha"], reward: "Raphinha", range: "No. 5-7" },
+          { num: 7, answer: "Lautaro Martinez", aliases: ["lautaro", "lautaro martinez"], reward: "Raphinha", range: "No. 5-7" },
+          { num: 8, answer: "Harry Kane", aliases: ["harry kane", "kane"], reward: "Ousmane Dembélé", range: "No. 8-9" },
+          { num: 9, answer: "Ousmane Dembele", aliases: ["dembele", "ousmane dembele"], reward: "Ousmane Dembélé", range: "No. 8-9" },
+          { num: 10, answer: "Alexander Isak", aliases: ["isak", "alexander isak"], reward: "Harry Kane", range: "No. 10" }
+        ],
+        rangesSummary: [
+          { label: "No. 1", reward: "Viktor Gyökeres" },
+          { label: "No. 2 - 4", reward: "Benjamin Šeško" },
+          { label: "No. 5 - 7", reward: "Raphinha" },
+          { label: "No. 8 - 9", reward: "Ousmane Dembélé" },
+          { label: "No. 10", reward: "Harry Kane" }
+        ],
+        fallbackLabel: "Darwin Núñez",
+        getFallback: () => "Darwin Núñez"
+      }
+    ];
+
+    // =========================================================================
+    // STATE PERMAINAN
+    // =========================================================================
+    let gameState = {
+      playerCount: 2,
+      currentRoundIdx: 0,
+      hostVisible: true,
+      maskInputs: false,
+      players: []
+    };
+
+    const PLAYER_COLORS = [
+      { name: "blue", badge: "bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/40", text: "text-blue-600 dark:text-blue-400", border: "border-blue-500" },
+      { name: "emerald", badge: "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40", text: "text-emerald-600 dark:text-emerald-400", border: "border-emerald-500" },
+      { name: "amber", badge: "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40", text: "text-amber-600 dark:text-amber-400", border: "border-amber-500" }
+    ];
+
+    // =========================================================================
+    // FUNGSI UTILITY: STRING NORMALIZATION & LEVENSHTEIN FUZZY MATCH
+    // =========================================================================
+    function normalizeStr(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "") // Hapus aksen (é -> e, ü -> u)
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function levenshteinDistance(a, b) {
+      const matrix = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+      for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
+      for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          matrix[i][j] = Math.min(
+            matrix[i - 1][j] + 1,
+            matrix[i][j - 1] + 1,
+            matrix[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return matrix[a.length][b.length];
+    }
+
+    /**
+     * Mencocokkan input user ke salah satu opsi 1-10 pada babak aktif.
+     * Mendukung input angka (1-10) maupun nama pemain (exact, substring, atau fuzzy typo ringan).
+     */
+    function matchUserAnswer(rawInput, options) {
+      const cleaned = normalizeStr(rawInput);
+      if (!cleaned) return null;
+
+      // 1. Cek jika input berupa angka 1-10 (misal "3" atau "no 3" atau "nomor 3")
+      const numMatch = cleaned.match(/^(?:no|nomor)?\s*(10|[1-9])$/);
+      if (numMatch) {
+        const num = parseInt(numMatch[1], 10);
+        return options.find(opt => opt.num === num) || null;
+      }
+
+      // 2. Cek kecocokan persis (exact match) pada answer atau aliases
+      for (const opt of options) {
+        const candidates = [opt.answer, ...(opt.aliases || [])].map(normalizeStr);
+        if (candidates.includes(cleaned)) {
+          return opt;
+        }
+      }
+
+      // 3. Cek kecocokan parsial (misal user ketik "buffon" untuk "Gianluigi Buffon", minimal 4 huruf)
+      if (cleaned.length >= 4) {
+        for (const opt of options) {
+          const candidates = [opt.answer, ...(opt.aliases || [])].map(normalizeStr);
+          for (const cand of candidates) {
+            const words = cand.split(" ");
+            if (words.includes(cleaned) || (cand.length >= 5 && cand.includes(cleaned))) {
+              return opt;
+            }
+          }
+        }
+      }
+
+      // 4. Fuzzy Match (Levenshtein distance) untuk toleransi typo ringan
+      let bestOpt = null;
+      let bestScore = Infinity;
+
+      for (const opt of options) {
+        const candidates = [opt.answer, ...(opt.aliases || [])].map(normalizeStr);
+        for (const cand of candidates) {
+          const dist = levenshteinDistance(cleaned, cand);
+          const maxAllowed = cand.length <= 5 ? 1 : (cand.length <= 10 ? 2 : 3);
+          if (dist <= maxAllowed && dist < bestScore) {
+            bestScore = dist;
+            bestOpt = opt;
+          }
+        }
+      }
+
+      return bestOpt;
+    }
+
+    // =========================================================================
+    // UI & NOTIFIKASI HELPER
+    // =========================================================================
+    let toastTimeout;
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toastBox");
+      const icon = document.getElementById("toastIcon");
+      const text = document.getElementById("toastMessage");
+
+      text.textContent = msg;
+      if (type === "error") {
+        box.className = "fixed bottom-5 right-5 z-50 max-w-sm bg-rose-50 dark:bg-rose-950 border border-rose-500/60 text-rose-900 dark:text-rose-100 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in";
+        icon.className = "fa-solid fa-circle-exclamation text-rose-500 dark:text-rose-400 text-lg";
+      } else {
+        box.className = "fixed bottom-5 right-5 z-50 max-w-sm bg-white dark:bg-slate-900 border border-blue-500/50 text-slate-900 dark:text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-in";
+        icon.className = "fa-solid fa-circle-info text-blue-500 dark:text-blue-400 text-lg";
+      }
+
+      box.classList.remove("hidden");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => box.classList.add("hidden"), 3200);
+    }
+
+    function confirmExit() {
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModal").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // SETUP SCREEN LOGIC
+    // =========================================================================
+    function setPlayerCount(count) {
+      gameState.playerCount = count;
+      const btn2 = document.getElementById("btnCount2");
+      const btn3 = document.getElementById("btnCount3");
+      const p3Container = document.getElementById("p3Container");
+
+      if (count === 2) {
+        btn2.className = "py-4 px-4 rounded-2xl border-2 border-blue-500 bg-blue-600/15 dark:bg-blue-600/20 text-slate-900 dark:text-white font-bold flex flex-col items-center justify-center gap-1 transition shadow-lg shadow-blue-500/10";
+        btn3.className = "py-4 px-4 rounded-2xl border-2 border-slate-300 dark:border-slate-700/80 bg-slate-100/80 dark:bg-slate-800/50 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold flex flex-col items-center justify-center gap-1 transition";
+        p3Container.classList.add("hidden");
+      } else {
+        btn3.className = "py-4 px-4 rounded-2xl border-2 border-amber-500 bg-amber-500/15 text-slate-900 dark:text-white font-bold flex flex-col items-center justify-center gap-1 transition shadow-lg shadow-amber-500/10";
+        btn2.className = "py-4 px-4 rounded-2xl border-2 border-slate-300 dark:border-slate-700/80 bg-slate-100/80 dark:bg-slate-800/50 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold flex flex-col items-center justify-center gap-1 transition";
+        p3Container.classList.remove("hidden");
+      }
+    }
+
+    function startGame() {
+      const players = [];
+      for (let i = 0; i < gameState.playerCount; i++) {
+        const rawName = document.getElementById(`pName${i}`).value.trim();
+        const name = rawName || `Player ${i + 1}`;
+        players.push({
+          id: i,
+          name: name,
+          color: PLAYER_COLORS[i],
+          drafted: [] // Menyimpan objek { posCode, posName, rawInput, matchedOption, wonPlayer, statusReason, isFallback }
+        });
+      }
+
+      gameState.players = players;
+      gameState.currentRoundIdx = 0;
+      gameState.maskInputs = false;
+
+      // Switch screens
+      document.getElementById("setupScreen").classList.add("hidden");
+      document.getElementById("finalScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+      document.getElementById("toggleHostBtn").classList.remove("hidden");
+      document.getElementById("exitGameBtn").classList.remove("hidden");
+
+      // Mulai backsound permainan
+      SoundEngine.startBgm();
+
+      renderRound();
+    }
+
+    function exitToHome() {
+      closeConfirmModal();
+      SoundEngine.stopBgm();
+      SoundEngine.playExit();
+
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("finalScreen").classList.add("hidden");
+      document.getElementById("toggleHostBtn").classList.add("hidden");
+      document.getElementById("exitGameBtn").classList.add("hidden");
+      document.getElementById("setupScreen").classList.remove("hidden");
+      showToast("Keluar dari permainan. Kembali ke menu awal.");
+    }
+
+    // =========================================================================
+    // GAME ARENA & HOST PANEL RENDERING
+    // =========================================================================
+    function toggleHostPanel() {
+      gameState.hostVisible = !gameState.hostVisible;
+      const panel = document.getElementById("hostPanel");
+      const btnText = document.getElementById("hostBtnText");
+      if (gameState.hostVisible) {
+        panel.classList.remove("hidden");
+        btnText.textContent = "Sembunyikan Info Host";
+      } else {
+        panel.classList.add("hidden");
+        btnText.textContent = "Tampilkan Info Host";
+      }
+    }
+
+    function toggleMaskInputs() {
+      gameState.maskInputs = !gameState.maskInputs;
+      const btn = document.getElementById("maskBtn");
+      const inputs = document.querySelectorAll(".player-answer-input");
+
+      inputs.forEach(inp => {
+        inp.type = gameState.maskInputs ? "password" : "text";
+      });
+
+      if (gameState.maskInputs) {
+        btn.innerHTML = `<i class="fa-solid fa-eye text-amber-500 dark:text-amber-400"></i> <span class="text-amber-700 dark:text-amber-300">Tampilkan Ketikan</span>`;
+      } else {
+        btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i> <span>Sembunyikan Ketikan</span>`;
+      }
+    }
+
+    function renderRound() {
+      const round = ROUNDS_DATA[gameState.currentRoundIdx];
+
+      // Header & Step Indicators
+      document.getElementById("roundBadge").textContent = `Babak ${round.id} / ${ROUNDS_DATA.length}`;
+      document.getElementById("positionTitle").textContent = `Posisi: ${round.posName}`;
+      document.getElementById("questionText").textContent = round.question;
+
+      const stepContainer = document.getElementById("stepIndicators");
+      stepContainer.innerHTML = ROUNDS_DATA.map((r, idx) => {
+        let style = "bg-slate-200/80 dark:bg-slate-800/70 text-slate-500 border-slate-300 dark:border-slate-700/60";
+        if (idx < gameState.currentRoundIdx) {
+          style = "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40";
+        } else if (idx === gameState.currentRoundIdx) {
+          style = "bg-blue-600 text-white border-blue-400 shadow-md shadow-blue-500/25";
+        }
+        return `
+          <div class="py-1.5 px-2 rounded-xl border text-center text-xs font-bold transition ${style}">
+            ${r.posCode}
+          </div>
+        `;
+      }).join("");
+
+      // Tampilkan card input, sembunyikan card hasil
+      document.getElementById("answerInputCard").classList.remove("hidden");
+      document.getElementById("roundResultCard").classList.add("hidden");
+
+      // Render Input Jawaban Pemain
+      const inputsContainer = document.getElementById("playerInputsContainer");
+      inputsContainer.innerHTML = gameState.players.map((p, idx) => `
+        <div class="bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <label for="ansInput_${idx}" class="text-sm font-bold flex items-center gap-2 ${p.color.text}">
+              <span class="w-6 h-6 rounded-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 flex items-center justify-center text-xs text-slate-800 dark:text-white">
+                ${idx + 1}
+              </span>
+              ${escapeHtml(p.name)}
+            </label>
+            <span class="text-[11px] text-slate-500">Giliran #${idx + 1}</span>
+          </div>
+          <input
+            type="${gameState.maskInputs ? 'password' : 'text'}"
+            id="ansInput_${idx}"
+            autocomplete="off"
+            placeholder="Ketik nama pemain atau angka 1-10..."
+            onkeydown="if(event.key==='Enter') evaluateRound()"
+            class="player-answer-input w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 text-slate-900 dark:text-white font-medium outline-none transition"
+          />
+        </div>
+      `).join("");
+
+      // Render Panel Host
+      renderHostPanel(round);
+
+      // Render Live Squad Preview
+      renderLiveSquadPreview();
+    }
+
+    function renderHostPanel(round) {
+      const legendEl = document.getElementById("hostRewardLegend");
+      legendEl.innerHTML = round.rangesSummary.map(item => `
+        <div class="flex items-center justify-between bg-white dark:bg-slate-950/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800/80">
+          <span class="text-slate-600 dark:text-slate-400 font-semibold">${item.label}</span>
+          <span class="text-amber-700 dark:text-amber-300 font-bold truncate ml-2">${item.reward}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("hostFallbackName").textContent = round.fallbackLabel;
+
+      const tbody = document.getElementById("hostTableBody");
+      tbody.innerHTML = round.options.map(opt => `
+        <tr class="hover:bg-slate-100/80 dark:hover:bg-slate-800/40 transition">
+          <td class="py-2 px-3 text-center font-bold text-slate-600 dark:text-slate-300">${opt.num}</td>
+          <td class="py-2 px-3 font-medium text-slate-900 dark:text-white">${opt.answer}</td>
+          <td class="py-2 px-3">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 font-semibold text-xs">
+              ${opt.reward}
+            </span>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderLiveSquadPreview() {
+      const container = document.getElementById("liveSquadPreview");
+      container.innerHTML = gameState.players.map(p => {
+        const slots = ROUNDS_DATA.map(r => {
+          const found = p.drafted.find(d => d.posCode === r.posCode);
+          return `
+            <div class="flex items-center justify-between text-xs py-1 border-b border-slate-200 dark:border-slate-800/70 last:border-none">
+              <span class="text-slate-500 font-bold w-10">${r.posCode}</span>
+              <span class="${found ? (found.isFallback ? 'text-rose-600 dark:text-rose-300' : 'text-emerald-600 dark:text-emerald-300 font-semibold') : 'text-slate-400 dark:text-slate-600 italic'} truncate">
+                ${found ? escapeHtml(found.wonPlayer) : 'Belum diisi'}
+              </span>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5">
+            <div class="font-bold text-sm ${p.color.text} mb-2 flex items-center justify-between">
+              <span>${escapeHtml(p.name)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">${p.drafted.length}/5</span>
+            </div>
+            <div>${slots}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // LOGIKA PENENTUAN PEMENANG & TIE-BREAKER RENTANG HADIAH
+    // =========================================================================
+    function evaluateRound() {
+      const round = ROUNDS_DATA[gameState.currentRoundIdx];
+      const submissions = [];
+
+      // 1. Kumpulkan & validasi input masing-masing pemain
+      for (let i = 0; i < gameState.players.length; i++) {
+        const inputEl = document.getElementById(`ansInput_${i}`);
+        const rawVal = inputEl.value.trim();
+        if (!rawVal) {
+          showToast(`Jawaban untuk ${gameState.players[i].name} masih kosong! (Ketik "-" jika tidak tahu)`, "error");
+          inputEl.focus();
+          return;
+        }
+        const matched = matchUserAnswer(rawVal, round.options);
+        submissions.push({
+          playerIndex: i,
+          player: gameState.players[i],
+          rawInput: rawVal,
+          matchedOption: matched
+        });
+      }
+
+      // 2. Kelompokkan pemain yang jawabannya valid berdasarkan HADIAH (rentang yang sama)
+      // Aturan:
+      // - Jika beberapa pemain mendapat hadiah target yang sama (misal sama-sama di rentang 2-4),
+      //   pemain dengan NOMOR URUT LEBIH BESAR (matchedOption.num) yang memenangkan hadiah utama!
+      // - Jika nomor urutnya persis sama (misal sama-sama jawab No. 3), pemain dengan playerIndex lebih kecil (input lebih awal) yang menang.
+      // - Pemain yang kalah adu nomor atau jawabannya tidak valid (null) akan mendapatkan Fallback.
+
+      const rewardGroups = {};
+      submissions.forEach(sub => {
+        if (sub.matchedOption) {
+          const targetReward = sub.matchedOption.reward;
+          if (!rewardGroups[targetReward]) {
+            rewardGroups[targetReward] = [];
+          }
+          rewardGroups[targetReward].push(sub);
+        }
+      });
+
+      const winnersSet = new Set();
+      const conflictLosers = {}; // playerIndex -> alasan kalah
+
+      Object.keys(rewardGroups).forEach(rewardName => {
+        const contenders = rewardGroups[rewardName];
+        // Urutkan: nomor urut terbesar di depan; jika sama, playerIndex terkecil di depan
+        contenders.sort((a, b) => {
+          if (b.matchedOption.num !== a.matchedOption.num) {
+            return b.matchedOption.num - a.matchedOption.num;
+          }
+          return a.playerIndex - b.playerIndex;
+        });
+
+        const winner = contenders[0];
+        winnersSet.add(winner.playerIndex);
+
+        for (let k = 1; k < contenders.length; k++) {
+          const loser = contenders[k];
+          if (winner.matchedOption.num > loser.matchedOption.num) {
+            conflictLosers[loser.playerIndex] = `Kalah adu angka di rentang ${loser.matchedOption.range} (No.${loser.matchedOption.num} vs No.${winner.matchedOption.num} milik ${winner.player.name})`;
+          } else {
+            conflictLosers[loser.playerIndex] = `Menjawab nomor sama (No.${loser.matchedOption.num}) dengan ${winner.player.name} yang lebih dulu`;
+          }
+        }
+      });
+
+      // 3. Simpan hasil draft babak ini ke state masing-masing pemain
+      const roundResults = submissions.map(sub => {
+        let wonPlayer = "";
+        let isFallback = false;
+        let statusReason = "";
+
+        if (sub.matchedOption && winnersSet.has(sub.playerIndex)) {
+          wonPlayer = sub.matchedOption.reward;
+          isFallback = false;
+          statusReason = `Cocok: #${sub.matchedOption.num} ${sub.matchedOption.answer} (${sub.matchedOption.range})`;
+        } else {
+          wonPlayer = round.getFallback();
+          isFallback = true;
+          if (!sub.matchedOption) {
+            statusReason = `Jawaban "${sub.rawInput}" tidak ada di daftar 1-10 → Fallback`;
+          } else {
+            statusReason = `${conflictLosers[sub.playerIndex]} → Fallback`;
+          }
+        }
+
+        const draftRecord = {
+          roundId: round.id,
+          posCode: round.posCode,
+          posName: round.posName,
+          question: round.question,
+          rawInput: sub.rawInput,
+          matchedOption: sub.matchedOption,
+          wonPlayer: wonPlayer,
+          isFallback: isFallback,
+          statusReason: statusReason
+        };
+
+        gameState.players[sub.playerIndex].drafted.push(draftRecord);
+        return { player: sub.player, record: draftRecord };
+      });
+      // 4. Tampilkan hasil babak ini di UI & bunyikan fanfare
+      SoundEngine.playReveal();
+      renderRoundResults(roundResults);
+      renderLiveSquadPreview();
+    }
+
+    function renderRoundResults(results) {
+      document.getElementById("answerInputCard").classList.add("hidden");
+      const resultCard = document.getElementById("roundResultCard");
+      resultCard.classList.remove("hidden");
+
+      const listEl = document.getElementById("roundResultsList");
+      listEl.innerHTML = results.map(({ player, record }) => {
+        const cardStyle = record.isFallback
+          ? "bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-500/40"
+          : "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-500/40";
+        const badgeStyle = record.isFallback
+          ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30"
+          : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30";
+
+        return `
+          <div class="rounded-2xl border p-4 ${cardStyle} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm ${player.color.text}">${escapeHtml(player.name)}</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">menjawab: <strong class="text-slate-900 dark:text-white">"${escapeHtml(record.rawInput)}"</strong></span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(record.statusReason)}</p>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-center shrink-0">
+              <span class="px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-extrabold flex items-center gap-1.5 ${badgeStyle}">
+                <i class="fa-solid ${record.isFallback ? 'fa-shield-virus' : 'fa-star text-amber-500 dark:text-amber-400'}"></i>
+                ${escapeHtml(record.wonPlayer)}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const nextBtnText = document.getElementById("nextRoundBtnText");
+      if (gameState.currentRoundIdx < ROUNDS_DATA.length - 1) {
+        const nextPos = ROUNDS_DATA[gameState.currentRoundIdx + 1].posName;
+        nextBtnText.textContent = `Lanjut ke Babak ${gameState.currentRoundIdx + 2}: ${nextPos}`;
+      } else {
+        nextBtnText.textContent = "Lihat Hasil Akhir Skuad!";
+      }
+    }
+
+    function nextRound() {
+      if (gameState.currentRoundIdx < ROUNDS_DATA.length - 1) {
+        gameState.currentRoundIdx++;
+        renderRound();
+      } else {
+        renderFinalScreen();
+      }
+    }
+
+    // =========================================================================
+    // FINAL SQUAD LINEUP SCREEN
+    // =========================================================================
+    function renderFinalScreen() {
+      SoundEngine.stopBgm();
+      SoundEngine.playReveal();
+
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("toggleHostBtn").classList.add("hidden");
+      document.getElementById("finalScreen").classList.remove("hidden");
+
+      const grid = document.getElementById("finalSquadsGrid");
+      grid.innerHTML = gameState.players.map((p, pIdx) => {
+        const mainWins = p.drafted.filter(d => !d.isFallback).length;
+
+        // Ambil pemain per posisi untuk visual lapangan
+        const getByPos = (code) => p.drafted.find(d => d.posCode === code);
+        const gk = getByPos("GK");
+        const cb = getByPos("CB");
+        const cm1 = getByPos("CM 1");
+        const cm2 = getByPos("CM 2");
+        const st = getByPos("ST");
+
+        const renderPitchNode = (item) => {
+          if (!item) return "";
+          const badgeColor = item.isFallback
+            ? "bg-slate-900/95 border-rose-400/70 text-rose-200"
+            : "bg-slate-950/95 border-amber-400 text-amber-300 shadow-lg shadow-amber-500/20";
+          return `
+            <div class="flex flex-col items-center text-center max-w-[115px]">
+              <div class="w-9 h-9 rounded-full bg-slate-900 border-2 ${item.isFallback ? 'border-rose-400' : 'border-amber-400'} flex items-center justify-center text-xs font-extrabold text-white shadow-md mb-1">
+                ${item.posCode}
+              </div>
+              <div class="px-2 py-0.5 rounded-md border text-[11px] font-bold leading-tight ${badgeColor}">
+                ${escapeHtml(item.wonPlayer)}
+              </div>
+            </div>
+          `;
+        };
+
+        const logRows = p.drafted.map(d => `
+          <div class="flex items-center justify-between py-2.5 px-3 rounded-xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800/90 text-xs">
+            <div class="pr-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-[10px]">${d.posCode}</span>
+                <span class="font-bold text-slate-900 dark:text-white">${escapeHtml(d.wonPlayer)}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Jawab: <span class="text-slate-700 dark:text-slate-200">"${escapeHtml(d.rawInput)}"</span>
+                ${d.matchedOption ? `(#${d.matchedOption.num} ${d.matchedOption.answer})` : '(Tidak valid)'}
+              </div>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${d.isFallback ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'}">
+              ${d.isFallback ? 'Fallback' : 'Utama'}
+            </span>
+          </div>
+        `).join("");
+
+        return `
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 border-t-4 ${p.color.border} shadow-2xl flex flex-col justify-between">
+            <div>
+              <!-- Header Kartu Manajer -->
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Manajer #${pIdx + 1}</span>
+                  <h3 class="font-display text-2xl font-bold ${p.color.text} uppercase tracking-wide">
+                    ${escapeHtml(p.name)}
+                  </h3>
+                </div>
+                <div class="text-right">
+                  <span class="inline-block px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold">
+                    ${mainWins}/5 Hadiah Utama
+                  </span>
+                </div>
+              </div>
+
+              <!-- Visual Lapangan Mini (Formasi 1-1-2-1) -->
+              <div class="pitch-bg rounded-2xl p-4 mb-5 min-h-[270px] flex flex-col justify-between items-center shadow-inner">
+                <!-- Striker -->
+                <div class="z-10 pt-1">
+                  ${renderPitchNode(st)}
+                </div>
+
+                <!-- 2 Midfielder -->
+                <div class="z-10 w-full flex justify-around items-center px-2">
+                  ${renderPitchNode(cm1)}
+                  ${renderPitchNode(cm2)}
+                </div>
+
+                <!-- Defender -->
+                <div class="z-10">
+                  ${renderPitchNode(cb)}
+                </div>
+
+                <!-- Kiper -->
+                <div class="z-10 pb-1">
+                  ${renderPitchNode(gk)}
+                </div>
+              </div>
+
+              <!-- Rincian Log Jawaban -->
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                  Rincian Draft & Jawaban
+                </h4>
+                <div class="space-y-2">
+                  ${logRows}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Keamanan XSS sederhana untuk teks input user
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
